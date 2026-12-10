@@ -45,5 +45,5 @@ def test_complete_unknown_task(client):
 
 # Exercice 2 : décommente ce test pour faire échouer le pipeline,
 # observe le résultat dans Jenkins, puis corrige-le.
-#def test_volontairement_faux(client):
- #   assert client.get("/health").status_code == 500
+#  def test_volontairement_faux(client):
+#   assert client.get("/health").status_code == 500
