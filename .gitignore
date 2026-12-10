@@ -1,6 +1,9 @@
 venv/
+.vs/
 __pycache__/
 .pytest_cache/
 report.xml
 *.tar.gz
-.vs/ 
+*-report.json
+*-report.txt
+kubeconfig-kind.yaml

@@ -1,0 +1,21 @@
+flowchart TB
+    USER([Utilisateur / navigateur]) -->|http://localhost:30080| SVC
+    ADM([Administrateur]) -->|kubectl port-forward<br/>3000 et 9090| GRAF
+    ADM --> PROM
+
+    subgraph KIND["Cluster kind : tp-cluster"]
+        subgraph NS1["namespace tasks-api"]
+            SVC[Service tasks-api<br/>NodePort 30080 -> 5000]
+            P1[Pod tasks-api 1<br/>gunicorn + Flask]
+            P2[Pod tasks-api 2<br/>gunicorn + Flask]
+            SVC --> P1
+            SVC --> P2
+        end
+        subgraph NS2["namespace monitoring"]
+            PROM[Prometheus<br/>scrape /metrics toutes les 15 s]
+            GRAF[Grafana<br/>dashboard Tasks API]
+            GRAF -->|requêtes PromQL| PROM
+        end
+        PROM -->|scrape pods annotés<br/>prometheus.io/scrape| P1
+        PROM --> P2
+    end

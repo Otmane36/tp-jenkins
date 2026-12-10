@@ -1,0 +1,21 @@
+flowchart LR
+    DEV([Développeur]) -->|git push| GH[(GitHub)]
+    GH -->|webhook| JK[Jenkins<br/>VM Azure ou conteneur]
+    JK -->|docker push| ACR[(Azure Container Registry<br/>Basic)]
+    JK -->|kubectl apply| AKS
+
+    subgraph AZ["Abonnement Azure - région West Europe"]
+        ACR
+        subgraph AKS["AKS - tier Free"]
+            NODES[Node pool<br/>2 x Standard_B2s]
+            APP[Deployment tasks-api<br/>2 réplicas]
+            NODES --- APP
+        end
+        LB[Load Balancer Standard<br/>+ IP publique]
+        MON[Azure Monitor<br/>Prometheus managé + Grafana managé]
+        LB --> APP
+        APP -.->|métriques| MON
+        ACR -->|pull image| AKS
+    end
+
+    USER([Utilisateurs]) --> LB

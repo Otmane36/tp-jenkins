@@ -43,7 +43,14 @@ def test_complete_unknown_task(client):
     assert client.put("/tasks/99/done").status_code == 404
 
 
+def test_metrics_endpoint(client):
+    client.get("/health")
+    res = client.get("/metrics")
+    assert res.status_code == 200
+    assert b"flask_http_request_total" in res.data
+
+
 # Exercice 2 : décommente ce test pour faire échouer le pipeline,
 # observe le résultat dans Jenkins, puis corrige-le.
-#  def test_volontairement_faux(client):
-#   assert client.get("/health").status_code == 500
+# def test_volontairement_faux(client):
+#     assert client.get("/health").status_code == 500

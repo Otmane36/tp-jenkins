@@ -1,0 +1,14 @@
+venv/
+.git/
+.vs/
+__pycache__/
+*.pyc
+.pytest_cache/
+report.xml
+*.tar.gz
+*-report.*
+k8s/
+docs/
+*.md
+test_app.py
+kubeconfig-kind.yaml

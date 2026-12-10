@@ -1,7 +1,12 @@
 """Mini API REST de gestion de tâches : l'appli sur laquelle Jenkins va travailler."""
 from flask import Flask, jsonify, request
+from prometheus_flask_exporter import PrometheusMetrics
 
 app = Flask(__name__)
+
+# Expose /metrics (requêtes, latences...) pour Prometheus / Grafana
+metrics = PrometheusMetrics(app, group_by="endpoint")
+metrics.info("tasks_api_info", "Informations sur l'application", version="1.0.0")
 
 tasks = []
 next_id = 1
@@ -40,4 +45,5 @@ def complete_task(task_id):
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000)
+    # 0.0.0.0 : nécessaire dans un conteneur (en prod, c'est gunicorn qui sert l'appli)
+    app.run(host="0.0.0.0", port=5000)  # nosec B104

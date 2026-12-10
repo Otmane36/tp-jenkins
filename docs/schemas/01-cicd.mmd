@@ -1,0 +1,27 @@
+flowchart LR
+    DEV([Développeur]) -->|git push| GH[(GitHub<br/>tp-jenkins)]
+    GH -->|checkout| P1
+
+    subgraph JK["Jenkins - conteneur jenkins-tp (Docker Desktop)"]
+        direction LR
+        P1["1 - Qualité<br/>Lint flake8<br/>Tests pytest"]
+        P2["2 - Sécurité du code<br/>Bandit (SAST)<br/>pip-audit<br/>Trivy fichiers"]
+        P3["3 - Image<br/>docker build<br/>Trivy image"]
+        P4["4 - Déploiement<br/>kubectl apply<br/>rollout status<br/>test de fumée"]
+        P1 --> P2 --> P3 --> P4
+    end
+
+    P3 -.->|socket docker.sock| DK[(Démon Docker<br/>images locales)]
+    P4 -->|apply| KIND
+    P4 -.->|échec : rollout undo| KIND
+    P2 -.-> REP[/Rapports archivés<br/>bandit, pip-audit, trivy/]
+    P3 -.-> REP
+
+    subgraph KIND["Cluster kind tp-cluster - namespace tasks-api"]
+        direction TB
+        SVC[Service NodePort 30080]
+        DEP[Deployment<br/>2 pods tasks-api]
+        SVC --> DEP
+    end
+
+    USER([Navigateur<br/>localhost:30080]) --> SVC

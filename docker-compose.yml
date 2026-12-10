@@ -2,12 +2,25 @@ services:
   jenkins:
     build: .
     container_name: jenkins-tp
+    user: root                       # accès au socket Docker (TP uniquement)
     restart: unless-stopped
     ports:
-      - "8080:8080"     # interface web
-      - "50000:50000"   # agents distants (pas utilisé dans ce TP)
+      - "8080:8080"                  # interface web
+      - "50000:50000"                # agents distants (pas utilisé dans ce TP)
+    environment:
+      - KUBECONFIG=/var/jenkins_home/.kube/config
+      - TRIVY_CACHE_DIR=/var/jenkins_home/.trivy-cache
     volumes:
       - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./kubeconfig-kind.yaml:/var/jenkins_home/.kube/config:ro
+    networks:
+      - default
+      - kind                         # pour joindre le cluster kind (tp-cluster)
+
+networks:
+  kind:
+    external: true                   # créé automatiquement par "kind create cluster"
 
 volumes:
   jenkins_home:
