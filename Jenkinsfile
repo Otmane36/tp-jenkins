@@ -95,9 +95,7 @@ pipeline {
             }
             steps {
                 script {
-                    env.DEPLOY_IMAGE = params.SIMULATE_BAD_DEPLOY
-                        ? "${env.IMAGE_NAME}:9.9.9"
-                        : "${env.IMAGE_NAME}:${env.IMAGE_TAG}"
+                    if (params.SIMULATE_BAD_DEPLOY) { env.DEPLOY_IMAGE = "${env.IMAGE_NAME}:9.9.9" } else { env.DEPLOY_IMAGE = "${env.IMAGE_NAME}:${env.IMAGE_TAG}" }
                 }
                 sh '''
                     set -e
